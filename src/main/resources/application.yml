@@ -7,14 +7,15 @@ spring:
   servlet:
     multipart:
       # 图片上传单文件与单次请求上限（超出抛 MaxUploadSizeExceededException，统一转 400）
-      max-file-size: 5MB
-      max-request-size: 5MB
+      # 手机拍照原图常见 8~15MB，故放宽到 20MB；需与 FileServiceImpl.MAX_SIZE 保持一致
+      max-file-size: 20MB
+      max-request-size: 20MB
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # createDatabaseIfNotExist=true：首次启动自动创建 repair_system 库；
     # connectionCollation 强制会话使用 utf8mb4_unicode_ci，配合 characterEncoding=UTF-8
     # 保证 emoji 等 4 字节字符完整写入，避免被替换为「?」（通知/工单标题乱码的根因）。
-    url: jdbc:mysql://localhost:3306/repair_system?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/repair_system?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:mysql}
   sql:
@@ -53,8 +54,8 @@ jwt:
 
 app:
   cors:
-    # 开发期放开跨域，上线收紧为具体前端域名（逗号分隔）
-    allowed-origin-patterns: "*"
+    # 开发期放开跨域，上线通过环境变量 APP_CORS_ALLOWED_ORIGIN_PATTERNS 收紧为具体前端域名（逗号分隔）
+    allowed-origin-patterns: ${APP_CORS_ALLOWED_ORIGIN_PATTERNS:*}
   upload:
     # 图片保存目录（相对项目启动目录，运行时归一化为绝对路径）
     dir: ./uploads

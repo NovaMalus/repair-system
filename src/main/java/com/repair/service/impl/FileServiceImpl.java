@@ -29,8 +29,8 @@ public class FileServiceImpl implements FileService {
     /** 允许的图片扩展名（小写） */
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp");
 
-    /** 单张图片大小上限：5MB */
-    private static final long MAX_SIZE = 5L * 1024 * 1024;
+    /** 单张图片大小上限：20MB（与 application.yml 的 multipart 配置保持一致） */
+    private static final long MAX_SIZE = 20L * 1024 * 1024;
 
     /** 上传根目录（application.yml 中 app.upload.dir，运行时归一化为绝对路径） */
     private final Path uploadDir;
@@ -52,7 +52,7 @@ public class FileServiceImpl implements FileService {
         }
 
         if (file.getSize() > MAX_SIZE) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "图片大小不能超过 5MB");
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "图片大小不能超过 20MB");
         }
 
         // 确保上传目录存在（幂等）

@@ -281,9 +281,10 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        notifyService.notify(order.getRepairerId(), NotificationType.ORDER,
-                "获得新评价",
-                "《" + order.getTitle() + "》获得 " + request.getRating() + " 分评价（单号："
+        // 评价确认后仅通知所有启用中的管理员（师傅端暂无通知中心，不再单独通知师傅）
+        notifyService.notifyUsers(listEnabledUserIds(RoleEnum.ADMIN), NotificationType.SYSTEM,
+                "工单已被用户评价",
+                "《" + order.getTitle() + "》已被用户评价，评分 " + stars + " 星（单号："
                         + order.getOrderNo() + "）。",
                 order.getId());
     }
@@ -563,7 +564,9 @@ public class OrderServiceImpl implements OrderService {
                     "仲裁通过，驳回工单" + (remark.isEmpty() ? "" : "（备注：" + remark + "）"));
 
             // 扣减报修人信誉分，低于 60 自动禁用（同一事务，行锁防并发丢更新）
-            deductReporterCredit(order.getReporterId());
+            int newCredit = deductReporterCredit(order.getReporterId());
+            recordLog(order.getId(), current, "CREDIT_DEDUCT", OrderStatus.ARBITRATING, OrderStatus.REJECTED,
+                    "管理员仲裁驳回，报修人信誉分扣除 10 分，当前 " + newCredit + " 分");
 
             notifyService.notify(order.getRepairerId(), NotificationType.ORDER,
                     "仲裁已通过",
@@ -620,14 +623,17 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
-    /** 扣减报修人信誉分：行锁读取 → 减 10 → 低于 60 禁用（同一事务） */
-    private void deductReporterCredit(Long reporterId) {
+    /**
+     * 扣减报修人信誉分：行锁读取 → 减 10 → 低于 60 禁用（同一事务）。
+     * 返回扣减后的最新信誉分；reporterId 为空或用户不存在时未扣分，返回 -1。
+     */
+    private int deductReporterCredit(Long reporterId) {
         if (reporterId == null) {
-            return;
+            return -1;
         }
         User reporter = userMapper.selectByIdForUpdate(reporterId);
         if (reporter == null) {
-            return;
+            return -1;
         }
         int current = reporter.getCreditScore() == null ? 100 : reporter.getCreditScore();
         int newScore = current - 10;
@@ -638,6 +644,7 @@ public class OrderServiceImpl implements OrderService {
             wrapper.set("status", 0);
         }
         userMapper.update(null, wrapper);
+        return newScore;
     }
 
     @Override

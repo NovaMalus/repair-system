@@ -9,9 +9,9 @@
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useToast, useDialog } from '@wot-ui/ui'
-import { changePassword } from '@/api/auth'
+import { changePassword, getMe } from '@/api/auth'
 import { repairerStats } from '@/api/repairer'
-import { clearToken, getCachedUser } from '@/utils/token'
+import { clearToken, getCachedUser, setCachedUser } from '@/utils/token'
 import { getTheme, setTheme } from '@/utils/theme'
 import type { UserInfo } from '@/types/api'
 
@@ -60,6 +60,19 @@ async function fetchRepairerStats() {
     finishCount.value = stats.finishCount ?? 0
   } catch {
     // 静默失败：保持「暂无 / 0」兜底
+  }
+}
+
+/** 拉取最新用户信息并回写缓存，保证信誉分等字段与数据库一致（失败静默保留缓存） */
+async function refreshUserInfo() {
+  try {
+    const me = await getMe()
+    if (!me) return
+    user.value = me
+    displayName.value = me.realName || me.username || '用户'
+    setCachedUser(me)
+  } catch {
+    // 静默失败：继续使用本地缓存值兜底
   }
 }
 
@@ -135,7 +148,9 @@ async function handleLogout() {
   uni.reLaunch({ url: '/pages/login/login' })
 }
 
-onLoad(() => {
+onLoad(async () => {
+  // 先刷新用户信息（确定角色与信誉分），再据此拉取师傅统计
+  await refreshUserInfo()
   fetchRepairerStats()
 })
 </script>

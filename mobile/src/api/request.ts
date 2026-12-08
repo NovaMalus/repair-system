@@ -1,6 +1,7 @@
 /**
  * uni.request 封装。
- * - baseURL 指向后端 http://localhost:8080
+ * - baseURL 默认空串（同源）：接口路径本身已自带 /api 前缀，生产环境由 Nginx 反向代理 /api 到后端
+ * - 如需指向独立后端域名，可在 .env 中设置 VITE_API_BASE_URL（不要带 /api 后缀）
  * - 请求前自动从 uni storage 取 JWT，挂 Authorization: Bearer <token>
  * - 响应统一解包 Result<T>：code===200 返回 data；401 清 token 回登录页；其余 showToast 报错
  */
@@ -8,28 +9,20 @@ import type { Result } from '@/types/api'
 import { clearToken, getToken } from '@/utils/token'
 
 /**
- * 后端地址推导：
- * 1) 优先读环境变量 VITE_API_BASE_URL（可覆盖为公网地址）；
- * 2) H5 端回退用 window.location.hostname（浏览器所在机器）推导局域网 IP，
- *    便于真机通过宿主机 IP 调试，也适配后续公网部署（只需把域名指向后端）；
- * 3) 小程序 / App 端无 window 对象，回退 localhost（需在打包时显式配置 VITE_API_BASE_URL）。
+ * 后端地址：优先读环境变量 VITE_API_BASE_URL，未设置时为空串走同源相对路径。
+ * 同源部署（H5 与后端同一域名）下，请求 /api/xxx 由 Nginx 反向代理到后端，
+ * 不再依赖写死的 localhost 或浏览器所在主机名。
  */
 function resolveBaseUrl(): string {
-  // #ifdef H5
   const env = import.meta.env?.VITE_API_BASE_URL as string | undefined
   if (env) return env.replace(/\/+$/, '')
-  if (typeof window !== 'undefined' && window.location?.hostname) {
-    return `${window.location.protocol}//${window.location.hostname}:8080`
-  }
-  // #endif
-  // #ifndef H5
-  const env = import.meta.env?.VITE_API_BASE_URL as string | undefined
-  if (env) return env.replace(/\/+$/, '')
-  // #endif
-  return 'http://localhost:8080'
+  return ''
 }
 
 const BASE_URL = resolveBaseUrl()
+
+/** 导出后端根地址，供图片等相对路径拼接使用（如 /uploads/xxx → 完整 URL） */
+export { BASE_URL }
 
 /** 网络层失败：无 statusCode（后端未启动 / 域名不可达） */
 function isNetworkError(statusCode: number | undefined): boolean {

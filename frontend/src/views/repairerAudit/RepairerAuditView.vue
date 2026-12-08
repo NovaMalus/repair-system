@@ -226,16 +226,9 @@ onMounted(() => {
         <el-table-column label="手机号" min-width="130" align="center">
           <template #default="{ row }">{{ row.phone || '-' }}</template>
         </el-table-column>
-        <el-table-column label="申请理由" min-width="220">
+        <el-table-column label="申请理由" min-width="220" align="center" show-overflow-tooltip>
           <template #default="{ row }">
-            <el-tooltip
-              v-if="row.reason"
-              :content="row.reason"
-              placement="top"
-              :show-after="300"
-            >
-              <span class="reason-cell">{{ row.reason }}</span>
-            </el-tooltip>
+            <span v-if="row.reason" class="reason-cell">{{ row.reason }}</span>
             <span v-else class="reason-empty">-</span>
           </template>
         </el-table-column>
@@ -364,11 +357,12 @@ onMounted(() => {
 }
 
 .reason-cell {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  display: inline-block;
+  max-width: 100%;
   overflow: hidden;
-  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: middle;
   color: var(--ink-2);
 }
 .reason-empty {

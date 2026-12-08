@@ -11,6 +11,7 @@ import { useDialog } from '@wot-ui/ui'
 import { orderDetail, cancelOrder } from '@/api/order'
 import { getCachedUser, getToken } from '@/utils/token'
 import { orderStatusLabel, orderStatusCls } from '@/utils/status'
+import { resolveImageUrl } from '@/utils/image'
 import type { OrderDetailVO, OrderLogVO, UserInfo } from '@/types/api'
 
 const dialog = useDialog()
@@ -67,6 +68,26 @@ async function submitCancel() {
   }
 }
 
+/** 故障图片 URL 列表（images 为 JSON 数组字符串） */
+const imageList = computed<string[]>(() => {
+  const raw = detail.value?.images
+  if (!raw) return []
+  try {
+    const arr = JSON.parse(raw)
+    return Array.isArray(arr) ? arr.filter((v): v is string => typeof v === 'string' && !!v) : []
+  } catch {
+    return []
+  }
+})
+
+/** 预览故障图片 */
+function previewImage(url: string) {
+  uni.previewImage({
+    urls: imageList.value.map(resolveImageUrl),
+    current: resolveImageUrl(url),
+  })
+}
+
 /** 驳回证据图片 URL 列表（applyImages 为 JSON 数组字符串） */
 const applyImageList = computed<string[]>(() => {
   const raw = detail.value?.applyImages
@@ -87,7 +108,10 @@ const hasRejectNotice = computed(() => {
 
 /** 预览驳回证据图片 */
 function previewApplyImage(url: string) {
-  uni.previewImage({ urls: applyImageList.value, current: url })
+  uni.previewImage({
+    urls: applyImageList.value.map(resolveImageUrl),
+    current: resolveImageUrl(url),
+  })
 }
 
 /**
@@ -194,9 +218,9 @@ onLoad((query) => {
               v-for="(url, index) in applyImageList"
               :key="index"
               class="img-grid__item"
-              :src="url"
+              :src="resolveImageUrl(url)"
               mode="aspectFill"
-              @click="previewApplyImage(url)"
+              @click="previewApplyImage(resolveImageUrl(url))"
             />
           </view>
         </view>
@@ -214,6 +238,18 @@ onLoad((query) => {
           <view v-if="detail.description" class="desc-block">
             <text class="desc-label">故障描述</text>
             <text class="desc-text">{{ detail.description }}</text>
+          </view>
+
+          <!-- 故障图片 -->
+          <view v-if="imageList.length" class="img-grid">
+            <image
+              v-for="(url, index) in imageList"
+              :key="index"
+              class="img-grid__item"
+              :src="resolveImageUrl(url)"
+              mode="aspectFill"
+              @click="previewImage(resolveImageUrl(url))"
+            />
           </view>
 
           <view class="kv-list">
@@ -578,11 +614,12 @@ onLoad((query) => {
   word-break: break-all;
 }
 
-/* 驳回证据图片网格 */
+/* 图片网格（故障图片 / 驳回证据图共用） */
 .img-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-bottom: 16px;
 }
 
 .img-grid__item {

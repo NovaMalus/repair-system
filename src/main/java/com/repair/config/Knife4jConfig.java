@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Knife4j / OpenAPI 文档配置。
- * 文档访问入口：http://localhost:8080/doc.html
+ * 文档访问入口：/doc.html（部署域名下的相对路径）
  */
 @Configuration
 public class Knife4jConfig {

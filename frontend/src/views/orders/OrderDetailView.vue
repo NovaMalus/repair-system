@@ -41,7 +41,7 @@ const logApplyImages = computed<string[]>(() => {
   if (!raw) return []
   try {
     const arr = JSON.parse(raw)
-    return Array.isArray(arr) ? arr.filter((v): v is string => typeof v === 'string' && v) : []
+    return Array.isArray(arr) ? arr.filter((v): v is string => typeof v === 'string' && v !== '') : []
   } catch {
     return []
   }

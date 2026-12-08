@@ -125,8 +125,15 @@ onReachBottom(() => {
       </template>
     </wd-navbar>
 
-    <!-- 状态切换 tabs -->
-    <wd-tabs :model-value="activeTab" line-theme="underline" color="#1890ff" @change="handleTabChange">
+    <!-- 状态切换 tabs：5 个 Tab 等分宽度，窄屏下易被截断，
+         通过组件暴露的 CSS 变量收紧字号与左右内边距，保证两字标签完整显示 -->
+    <wd-tabs
+      :model-value="activeTab"
+      line-theme="underline"
+      color="#1890ff"
+      custom-class="status-tabs"
+      @change="handleTabChange"
+    >
       <wd-tab
         v-for="item in REPAIRER_STATUS_FILTERS"
         :key="item.value"
@@ -216,6 +223,17 @@ onReachBottom(() => {
 
 .order-list {
   padding: 12px 16px 0;
+}
+
+/*
+ * 师傅端状态 Tabs 适配：
+ * wd-tabs 的 nav-item 为 flex:1 等分宽度（5 个 Tab），默认 16px 字号 + 左右各 16px 内边距
+ * 在 375px 屏宽下每格可用文字宽度仅约 43px，三字标签会被省略号截断。
+ * 这里通过组件暴露的 CSS 变量收紧字号与内边距，确保每格文字完整显示。
+ */
+.status-tabs {
+  --wot-tabs-nav-item-font-size: 13px;
+  --wot-tabs-nav-item-padding: 10px 4px;
 }
 
 .list-tip {

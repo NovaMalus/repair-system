@@ -13,6 +13,7 @@ import { orderDetail, uploadImage } from '@/api/order'
 import { acceptOrder, completeOrder, reassignRequest, arbitrationRequest } from '@/api/repairer'
 import { getToken } from '@/utils/token'
 import { orderStatusLabel, orderStatusCls } from '@/utils/status'
+import { resolveImageUrl } from '@/utils/image'
 import type { OrderDetailVO } from '@/types/api'
 
 // 用于表单校验的本地 toast（不随页面销毁，仅在校验分支内触发）
@@ -83,7 +84,10 @@ async function fetchDetail(id: number) {
 
 /** 预览图片 */
 function previewImage(url: string) {
-  uni.previewImage({ urls: imageList.value, current: url })
+  uni.previewImage({
+    urls: imageList.value.map(resolveImageUrl),
+    current: resolveImageUrl(url),
+  })
 }
 
 /** 打开申请弹窗（改派 / 仲裁） */
@@ -160,7 +164,10 @@ async function handleApplyUpload(paths: string[]) {
 }
 
 function previewApplyImage(url: string) {
-  uni.previewImage({ urls: applyImages.value, current: url })
+  uni.previewImage({
+    urls: applyImages.value.map(resolveImageUrl),
+    current: resolveImageUrl(url),
+  })
 }
 
 function removeApplyImage(index: number) {
@@ -325,7 +332,7 @@ onLoad((query) => {
               v-for="(url, index) in imageList"
               :key="index"
               class="img-grid__item"
-              :src="url"
+              :src="resolveImageUrl(url)"
               mode="aspectFill"
               @click="previewImage(url)"
             />
@@ -483,7 +490,7 @@ onLoad((query) => {
               class="apply-upload__item"
             >
               <image
-                :src="img"
+                :src="resolveImageUrl(img)"
                 mode="aspectFill"
                 class="apply-upload__img"
                 @click="previewApplyImage(img)"

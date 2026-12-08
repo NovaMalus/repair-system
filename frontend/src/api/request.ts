@@ -1,6 +1,7 @@
 /**
  * Axios 请求实例封装。
- * - baseURL 指向后端 http://localhost:8080（可用 .env 覆盖）
+ * - baseURL 默认空串（同源）：接口路径本身已自带 /api 前缀，生产环境由 Nginx 反向代理 /api 到后端
+ * - 如需指向独立后端域名，可在 .env 中设置 VITE_API_BASE_URL（不要带 /api 后缀）
  * - 请求拦截器：自动从 localStorage 取 JWT，挂 Authorization: Bearer <token>
  * - 响应拦截器：code===200 直接返回业务数据；401 清 token 回登录页；其余统一 ElMessage 报错
  */
@@ -9,7 +10,8 @@ import { ElMessage } from 'element-plus'
 import type { Result } from '@/types/api'
 import { clearToken, getToken } from '@/utils/token'
 
-const baseURL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
+// 同源部署时留空（接口路径已含 /api）；填值仅用于前后端不同域的独立部署
+const baseURL = import.meta.env.VITE_API_BASE_URL || ''
 
 const instance: AxiosInstance = axios.create({
   baseURL,

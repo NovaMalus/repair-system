@@ -65,7 +65,7 @@ public class GlobalExceptionHandler {
     /** 上传文件超出大小限制（multipart 框架抛出的异常统一转 400） */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Result<Void>> handleMaxUploadSize(MaxUploadSizeExceededException e) {
-        return build(ErrorCode.PARAM_ERROR.getCode(), "图片大小不能超过 5MB");
+        return build(ErrorCode.PARAM_ERROR.getCode(), "图片大小不能超过 20MB");
     }
 
     /** 方法级权限不足（@PreAuthorize 抛出） */

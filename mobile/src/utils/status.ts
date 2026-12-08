@@ -82,11 +82,16 @@ export const REPORTER_STATUS_FILTERS: { label: string; value: string }[] = [
   { label: '已结束', value: 'CONFIRMED,CANCELLED,REJECTED' },
 ]
 
-/** 师傅端列表筛选 Tab 配置：value 为逗号分隔状态串或 ''（空串表示「全部」） */
+/**
+ * 师傅端列表筛选 Tab 配置：value 为逗号分隔状态串或 ''（空串表示「全部」）。
+ * 文案使用两字短标签：wd-tabs 的 nav-item 是 flex:1 等分宽度，
+ * 5 个 Tab 在窄屏下每格仅约 75px，三字标签（如「待接单」）会被省略号截断，
+ * 因此统一精简为两字，配合 pages/master/index.vue 中收紧的字号与内边距。
+ */
 export const REPAIRER_STATUS_FILTERS: { label: string; value: string }[] = [
   { label: '全部', value: '' },
-  { label: '待接单', value: 'ASSIGNED' },
-  { label: '维修中', value: 'PROCESSING' },
-  { label: '申请中', value: 'REASSIGNING,ARBITRATING' },
-  { label: '已完成', value: 'COMPLETED,REJECTED' },
+  { label: '待接', value: 'ASSIGNED' },
+  { label: '维修', value: 'PROCESSING' },
+  { label: '申请', value: 'REASSIGNING,ARBITRATING' },
+  { label: '完成', value: 'COMPLETED,REJECTED' },
 ]
